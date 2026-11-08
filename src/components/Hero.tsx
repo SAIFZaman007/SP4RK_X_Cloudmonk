@@ -8,7 +8,7 @@ import BlobField from './motion/BlobField';
 import CloudField from './motion/CloudField';
 import LightningCursor from './motion/LightningCursor';
 import TickerBand from './motion/TickerBand';
-import { cn, ctaGoldPill } from '../lib/utils';
+import { cn, ctaGoldRect } from '../lib/utils';
 import { onSectionClick } from '../lib/scroll';
 
 const headlineVariants = {
@@ -69,7 +69,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.05 }}
-              className="hero-badge inline-flex items-center gap-2 rounded-full border border-bone/15 bg-bone/5 px-3 py-1.5 backdrop-blur-xs"
+              className="hero-badge inline-flex items-center gap-2 rounded-lg border border-bone/15 bg-bone/5 px-3 py-1.5 backdrop-blur-xs"
             >
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-crimson opacity-75" />
@@ -120,13 +120,9 @@ export default function Hero() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.48 }}
-              className="mt-3.5 flex items-center gap-3 sm:mt-4"
+              className="mt-3.5 sm:mt-4"
             >
-              <span
-                className="gradient-divider-gold h-px w-8 shrink-0 sm:w-11"
-                aria-hidden="true"
-              />
-              <span className="text-gradient-gold font-mono text-[12px] font-medium leading-relaxed tracking-[0.02em] sm:text-[13.5px]">
+              <span className="text-gradient-gold block w-fit font-mono text-[12px] font-medium leading-relaxed tracking-[0.02em] sm:text-[13.5px]">
                 {hero.tagline}
               </span>
             </motion.p>
@@ -150,7 +146,7 @@ export default function Hero() {
                 <a
                   href="#contact"
                   onClick={(e) => onSectionClick(e, 'contact')}
-                  className={cn('group', ctaGoldPill)}
+                  className={cn('group', ctaGoldRect)}
                 >
                   Get in touch
                   <span
@@ -162,7 +158,7 @@ export default function Hero() {
                 </a>
               </Magnetic>
               <Magnetic strength={0.25}>
-                <a href={site.cvLink} download className={ctaGoldPill}>
+                <a href={site.cvLink} download className={ctaGoldRect}>
                   Download resume
                 </a>
               </Magnetic>

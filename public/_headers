@@ -1,9 +1,16 @@
 # Cloudflare Pages reads this file automatically and applies it at the edge.
 # The script-src hash below is substituted at build time by scripts/csp-hash.mjs.
 # Verify after deploy: https://securityheaders.com/?q=cloudmonk.cc
+#
+# Google tag / Analytics: the googletagmanager.com, google-analytics.com and www.google.com entries
+# below are what Google documents for GTM + GA4 without Ads features
+# (developers.google.com/tag-platform/security/guides/csp); analytics.google.com is GA4's additional
+# collection endpoint. 'unsafe-eval' is deliberately NOT added;
+# it is only needed for GTM "Custom JavaScript" variables. If you later link Google Ads, add the
+# doubleclick/Ads hosts from that guide.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' __INLINE_SCRIPT_HASHES__; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com __INLINE_SCRIPT_HASHES__; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

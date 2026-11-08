@@ -31,9 +31,13 @@ if (blocks.length === 0) {
   process.exit(0);
 }
 
-const hashes = blocks.map(
-  (body) => `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`
-);
+// The HTML parser normalizes CRLF / CR to LF before a browser hashes an inline script, so hash the
+// text the same way. Without this, a build made on Windows (CRLF source files) produces hashes the
+// browser never matches and the inline script is blocked by the CSP.
+const hashes = blocks.map((body) => {
+  const text = body.replace(/\r\n?/g, '\n');
+  return `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
+});
 
 console.log(`[csp-hash] ${blocks.length} inline script block(s):`);
 hashes.forEach((h) => console.log(`  ${h}`));

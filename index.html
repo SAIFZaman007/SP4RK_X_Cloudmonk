@@ -6,6 +6,20 @@
     <meta name="theme-color" content="#0B080C" />
     <meta name="color-scheme" content="dark" />
 
+    <!-- Google tag (GTM-TQ78PJDL), pasted exactly as Google Analytics provides it. Must stay in the
+         <head> of every page, and only once per page. The strict CSP (public/_headers) already allows
+         the Google hosts it talks to, and `npm run build` hashes this inline block automatically
+         (scripts/csp-hash.mjs) - so if you edit the snippet, rebuild and redeploy rather than
+         patching the built HTML. -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TQ78PJDL"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+    </script>
+
     <title>Saif Zaman | AI-SaaS Engineer - Full-Stack, ML &amp; Secure Systems</title>
     <meta
       name="description"
@@ -14,7 +28,7 @@
     <meta name="author" content="Md. Saifuzzaman Naim" />
     <meta
       name="keywords"
-      content="Saif Zaman, Md. Saifuzzaman Naim, Saifuzzaman Naim, Naim, SP4RK, SPARK, AI-SaaS Engineer, Full-Stack Developer, Machine Learning Engineer, Dhaka Bangladesh"
+      content="Saif Zaman, Md. Saifuzzaman Naim, Md Saifuzzaman Naim, Saifuzzaman Naim, Naim, SP4RK, SPARK, AI-SaaS Engineer, AI Engineer, FastAPI Developer, Full-Stack Developer, Machine Learning Engineer, Dhaka Bangladesh"
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://cloudmonk.cc/" />
@@ -98,7 +112,12 @@
             ],
             "givenName": "Saifuzzaman",
             "familyName": "Naim",
-            "jobTitle": "AI-SaaS Engineer",
+            "jobTitle": [
+              "AI-SaaS Engineer",
+              "AI Engineer",
+              "FastAPI Developer",
+              "Full-Stack Developer"
+            ],
             "description": "AI-SaaS Engineer and team lead (also known as Saif Zaman and SP4RK) based in Dhaka, Bangladesh, specializing in full-stack AI product engineering, LLM and RAG systems, backend API design, and secure deployment.",
             "disambiguatingDescription": "Md. Saifuzzaman Naim, Saif Zaman, Saifuzzaman Naim, Naim, SPARK and SP4RK all refer to the same person: the AI-SaaS Engineer at Maktech whose portfolio is cloudmonk.cc.",
             "url": "https://cloudmonk.cc",
@@ -147,15 +166,24 @@
                 "@type": "City",
                 "name": "Dhaka"
               },
-              "skills": "FastAPI, React, TypeScript, Python, PostgreSQL, Docker, PyTorch, LLM and RAG pipelines, payments and auth integration, secure deployment"
+              "skills": "FastAPI, React, TypeScript, Python, PostgreSQL, pgvector, ChromaDB, Pinecone, Docker, PyTorch, Machine Learning, Deep Learning, Neural Networks, Ollama, Qwen, Gemma, LLM and RAG pipelines, payments and auth integration, secure deployment"
             },
             "knowsAbout": [
               "Artificial Intelligence",
               "Machine Learning",
+              "Deep Learning",
+              "Neural Networks",
               "Full-Stack Development",
               "FastAPI",
               "React",
               "Retrieval-Augmented Generation",
+              "Vector Databases",
+              "pgvector",
+              "ChromaDB",
+              "Pinecone",
+              "Ollama",
+              "Qwen",
+              "Gemma",
               "PostgreSQL",
               "Docker",
               "Network Security",

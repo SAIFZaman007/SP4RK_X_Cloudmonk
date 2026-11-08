@@ -17,3 +17,11 @@ export const ctaGoldPillSm = cn(
   'inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-mono text-[13px]',
   ctaGold
 );
+
+// Rectangular-rounded variants used by the Hero and the Navbar. They derive from the pill
+// tokens above (twMerge lets the later `rounded-*` win), so the pill tokens - and every
+// section that still uses them, e.g. Contact - are left exactly as they were.
+export const ctaGoldRect = cn(ctaGoldPill, 'rounded-xl');
+
+// Sits inside the navbar (16px radius, 8px padding) -> 8px radius keeps the corners concentric.
+export const ctaGoldRectSm = cn(ctaGoldPillSm, 'rounded-lg');
