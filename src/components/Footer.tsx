@@ -51,7 +51,6 @@ function DhakaClock() {
 
 export default function Footer() {
   const ref = useRef<HTMLElement>(null);
-  const year = new Date().getFullYear();
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
   const markY = useTransform(scrollYProgress, [0, 1], [70, 0]);
@@ -61,7 +60,6 @@ export default function Footer() {
       ref={ref}
       className="dark-panel relative isolate mt-8 overflow-hidden rounded-t-4xl sm:rounded-t-[3rem]"
     >
-
       <CloudField className="opacity-70" />
 
       <span
@@ -193,12 +191,12 @@ export default function Footer() {
             className="absolute inset-0 bg-linear-to-t/srgb from-gold/10 via-transparent to-transparent blur-2xl"
             aria-hidden="true"
           />
-          <span className="relative block bg-linear-to-b/srgb from-bone/35 to-bone/5 bg-clip-text text-center font-headline text-[15vw] font-bold leading-[0.85] tracking-wordmark text-transparent">
+          <span className="relative block bg-linear-to-b/srgb from-bone/35 to-bone/5 bg-clip-text text-center font-headline text-[min(calc((100vw_-_3rem)/3.3),9rem)] font-bold md:text-[15vw] leading-[0.85] tracking-wordmark text-transparent">
             {site.brand}
           </span>
         </motion.div>
 
-        <div className="relative mt-8 pb-20 pt-8 sm:pb-8">
+        <div className="relative mt-8 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] pt-8 md:pb-8">
           <span
             className="gradient-divider-gold absolute inset-x-0 top-0 h-px w-full opacity-40"
             aria-hidden="true"
@@ -219,7 +217,9 @@ export default function Footer() {
           </blockquote>
 
           <p className="mt-6 text-center font-mono text-[11px] text-bone/35 sm:text-xs">
-            © {year} {site.legalName}
+            {/* The © glyph is drawn small in the mono face, so it is scaled up to read at the text's size. */}
+            <span className="inline-block align-[-0.08em] text-[1.35em] leading-none">©</span>{' '}
+            {site.copyrightYear} {site.legalName}
           </p>
         </div>
       </div>

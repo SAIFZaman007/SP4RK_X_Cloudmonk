@@ -28,8 +28,11 @@ and hardened, containerized deployment. Currently AI-SaaS Engineer & Team Lead a
 - Addvanced AI (addvancedai.com) — AI deal-discovery / deal-hunter platform
 - Elyxa AI (elyxaai.com) — AI SaaS platform
 - Peak Physique — fitness and coaching platform
-- Power Play Mortgage — mortgage services platform
+- Sonographer Pal (App Store) — digital learning platform for sonography students, practicing sonographers, and ultrasound educators
 - 8888 Augusta — Maktech group product platform
+- PickASparky (pickasparky.com) — nationwide SaaS platform built to scale across multiple countries
+- Aida (aida-ai.maktechgroup.com) — voice-first desktop assistant with a face
+- Inara Yoga (App Store) — multirole SaaS for an inclusive yoga studio at The Pearl, Doha
 
 ## Images
 

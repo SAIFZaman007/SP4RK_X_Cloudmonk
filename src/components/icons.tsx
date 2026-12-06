@@ -11,8 +11,11 @@ import workTrubbi from '../assets/icons/work-trubbi.png';
 import workAddvancedAi from '../assets/icons/work-addvanced-ai.png';
 import workElyxaAi from '../assets/icons/work-elyxa-ai.png';
 import workPeakPhysique from '../assets/icons/work-peak-physique.png';
-import workPowerPlayMortgage from '../assets/icons/work-power-play-mortgage.png';
+import workSonographerPal from '../assets/icons/work-sonographer-pal.png';
 import work8888Augusta from '../assets/icons/work-8888-augusta.png';
+import workPickASparky from '../assets/icons/work-pickasparky.png';
+import workAida from '../assets/icons/work-aida.png';
+import workInaraYoga from '../assets/icons/work-inara-yoga.png';
 
 /* Toolkit */
 import toolkitAiMl from '../assets/icons/toolkit-ai-ml.png';
@@ -39,9 +42,12 @@ const registry = {
   'deal-radar': { src: workAddvancedAi, source: '17772840' },
   'ai-model': { src: workElyxaAi, source: '16209773' },
   fitness: { src: workPeakPhysique, source: '15837400' },
-  'mortgage-home': { src: workPowerPlayMortgage, source: '9651303' },
+  sonography: { src: workSonographerPal, source: 'owner-supplied' },
   // Filled artwork - see the trade-off note above.
   landmark: { src: work8888Augusta, render: 'image', source: '3862921' },
+  'ev-charging': { src: workPickASparky, source: 'owner-supplied' },
+  'voice-assistant': { src: workAida, source: 'owner-supplied' },
+  yoga: { src: workInaraYoga, source: 'owner-supplied' },
 
   /* ---- Toolkit ---- */
   'ai-ml': { src: toolkitAiMl, source: '13708311' },

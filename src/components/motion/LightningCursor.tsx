@@ -13,8 +13,14 @@ const RGB = {
   base: '223, 54, 64',
 } as const;
 
-/** Mirrors the old spotlight's `md:block`, and excludes touch-only devices. */
-const ACTIVE_QUERY = '(min-width: 768px) and (hover: hover) and (pointer: fine)';
+/**
+ * Devices with no hover (phones, tablets) cannot "hover" the effect into life, so they also get an
+ * occasional unprompted strike - otherwise the thunder would never be seen until someone touched it.
+ */
+const NO_HOVER_QUERY = '(hover: none)';
+/** Gap between unprompted strikes on no-hover devices. */
+const AMBIENT_MIN_MS = 2800;
+const AMBIENT_MAX_MS = 5600;
 
 const TAU = Math.PI * 2;
 const MAX_DPR = 1.5;
@@ -145,12 +151,16 @@ function run(
   let flash = 0;
   let nextCrackle = 0;
   let nextStrike = 0;
+  let ambientTimer = 0;
+  let ambientFlash = 0;
 
   const client = { x: 0, y: 0 };
   const lastTrail = { x: 0, y: 0 };
   const pointer = { x: 0, y: 0 };
   const head = { x: 0, y: 0 };
+  const ambientAt = { x: 0, y: 0 };
   const bolts: Bolt[] = [];
+  const noHover = window.matchMedia(NO_HOVER_QUERY);
 
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
@@ -170,6 +180,21 @@ function run(
     if (raf || !visible) return;
     last = performance.now();
     raf = requestAnimationFrame(frame);
+  };
+
+  /** The big bolt from the pointer, with a flash. */
+  const strike = (now: number) => {
+    const angle = rand(0, TAU);
+    const length = rand(140, 270);
+    add(
+      createBolt(
+        [pointer.x, pointer.y],
+        [pointer.x + Math.cos(angle) * length, pointer.y + Math.sin(angle) * length],
+        now,
+        { life: 420, weight: 1.35, forks: Math.random() < 0.5 ? 3 : 2, spread: 0.26 }
+      )
+    );
+    flash = 1;
   };
 
   const frame = (now: number) => {
@@ -193,6 +218,7 @@ function run(
 
     presence += ((inside ? 1 : 0) - presence) * (1 - Math.exp(-dt / (inside ? 90 : 200)));
     flash *= Math.exp(-dt / 160);
+    ambientFlash *= Math.exp(-dt / 140);
 
     if (inside && !reduce) {
       if (now >= nextCrackle) {
@@ -209,17 +235,7 @@ function run(
         nextCrackle = now + rand(60, 190);
       }
       if (now >= nextStrike) {
-        const angle = rand(0, TAU);
-        const length = rand(140, 270);
-        add(
-          createBolt(
-            [pointer.x, pointer.y],
-            [pointer.x + Math.cos(angle) * length, pointer.y + Math.sin(angle) * length],
-            now,
-            { life: 420, weight: 1.35, forks: Math.random() < 0.5 ? 3 : 2, spread: 0.26 }
-          )
-        );
-        flash = 1;
+        strike(now);
         nextStrike = now + rand(1700, 3900);
       }
     }
@@ -232,6 +248,10 @@ function run(
     if (presence > 0.01) {
       fillGlow(ctx, head.x, head.y, 210 + flash * 50, RGB.base, presence * (0.27 + flash * 0.3));
       fillGlow(ctx, pointer.x, pointer.y, 26, RGB.core, presence * 0.4 * (1 + flash * 0.6));
+    }
+
+    if (ambientFlash > 0.01) {
+      fillGlow(ctx, ambientAt.x, ambientAt.y, 190, RGB.base, ambientFlash * 0.34);
     }
 
     for (let i = bolts.length - 1; i >= 0; i--) {
@@ -251,7 +271,10 @@ function run(
 
     ctx.globalCompositeOperation = 'source-over';
 
-    if (visible && (inside || presence > 0.01 || flash > 0.01 || bolts.length > 0)) {
+    if (
+      visible &&
+      (inside || presence > 0.01 || flash > 0.01 || ambientFlash > 0.01 || bolts.length > 0)
+    ) {
       raf = requestAnimationFrame(frame);
     } else {
       ctx.clearRect(0, 0, width, height);
@@ -302,6 +325,78 @@ function run(
     wake();
   };
 
+  /* Touch. Pointer events stop at the first pan (the browser takes the gesture and sends
+     pointercancel), so a finger dragged over the page would barely register. Touch events keep
+     arriving through a scroll, which is what lets the bolts follow the finger. The mouse path above
+     deliberately ignores touch, so nothing fires twice. */
+  const touchPoint = (e: TouchEvent) => {
+    const t = e.touches[0];
+    if (!t) return false;
+    client.x = t.clientX;
+    client.y = t.clientY;
+    return true;
+  };
+
+  const onTouchStart = (e: TouchEvent) => {
+    if (!visible || !touchPoint(e)) return;
+    inside = true;
+    snap = true;
+    lastTrail.x = client.x;
+    lastTrail.y = client.y;
+    const now = performance.now();
+    const rect = host.getBoundingClientRect();
+    pointer.x = head.x = client.x - rect.left;
+    pointer.y = head.y = client.y - rect.top;
+    nextCrackle = now + 80;
+    // A tap answers straight away (even one lifted within a frame or two), not after the mouse's
+    // 700ms settle; the next strike then follows at the usual pace.
+    if (!reduce) strike(now);
+    nextStrike = now + rand(900, 1700);
+    wake();
+  };
+
+  const onTouchMove = (e: TouchEvent) => {
+    if (!visible || !inside || !touchPoint(e)) return;
+    if (!reduce) spawnTrail();
+    wake();
+  };
+
+  const onTouchEnd = (e: TouchEvent) => {
+    if (e.touches.length > 0) return;
+    inside = false;
+    wake();
+  };
+
+  /* Unprompted strike for no-hover devices: starts high in the part of the section that is on
+     screen and runs downward, like a real bolt, with a short flash around its origin. */
+  const strikeAmbient = () => {
+    ambientTimer = window.setTimeout(strikeAmbient, rand(AMBIENT_MIN_MS, AMBIENT_MAX_MS));
+    if (reduce || !visible || document.hidden || inside || !noHover.matches) return;
+
+    const rect = host.getBoundingClientRect();
+    const top = Math.max(rect.top, 0);
+    const bottom = Math.min(rect.bottom, window.innerHeight);
+    const span = bottom - top;
+    if (span < 160) return;
+
+    const x = rand(width * 0.12, width * 0.88);
+    const y = top - rect.top + rand(span * 0.04, span * 0.3);
+    const heading = Math.PI / 2 + rand(-0.55, 0.55);
+    const length = clamp(rand(span * 0.3, span * 0.55), 130, 280);
+    add(
+      createBolt(
+        [x, y],
+        [x + Math.cos(heading) * length, y + Math.sin(heading) * length],
+        performance.now(),
+        { life: 420, weight: 1.2, forks: Math.random() < 0.6 ? 3 : 2, spread: 0.26 }
+      )
+    );
+    ambientAt.x = x;
+    ambientAt.y = y;
+    ambientFlash = 1;
+    wake();
+  };
+
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(host);
 
@@ -311,6 +406,7 @@ function run(
       inside = false;
       presence = 0;
       flash = 0;
+      ambientFlash = 0;
       bolts.length = 0;
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
@@ -322,11 +418,21 @@ function run(
   resize();
   host.addEventListener('pointermove', onMove, { passive: true });
   host.addEventListener('pointerleave', onLeave);
+  host.addEventListener('touchstart', onTouchStart, { passive: true });
+  host.addEventListener('touchmove', onTouchMove, { passive: true });
+  host.addEventListener('touchend', onTouchEnd, { passive: true });
+  host.addEventListener('touchcancel', onTouchEnd, { passive: true });
+  ambientTimer = window.setTimeout(strikeAmbient, rand(1200, 2200));
 
   return () => {
     if (raf) cancelAnimationFrame(raf);
+    window.clearTimeout(ambientTimer);
     host.removeEventListener('pointermove', onMove);
     host.removeEventListener('pointerleave', onLeave);
+    host.removeEventListener('touchstart', onTouchStart);
+    host.removeEventListener('touchmove', onTouchMove);
+    host.removeEventListener('touchend', onTouchEnd);
+    host.removeEventListener('touchcancel', onTouchEnd);
     resizeObserver.disconnect();
     intersectionObserver.disconnect();
     ctx.clearRect(0, 0, width, height);
@@ -343,34 +449,14 @@ export default function LightningCursor({ className }: { className?: string }) {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !host || !ctx) return;
 
-    const media = window.matchMedia(ACTIVE_QUERY);
-    let teardown: (() => void) | null = null;
-
-    const sync = () => {
-      if (media.matches && !teardown) {
-        teardown = run(canvas, host, ctx, reduce);
-      } else if (!media.matches && teardown) {
-        teardown();
-        teardown = null;
-      }
-    };
-
-    sync();
-    media.addEventListener('change', sync);
-    return () => {
-      media.removeEventListener('change', sync);
-      teardown?.();
-    };
+    return run(canvas, host, ctx, reduce);
   }, [reduce]);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={cn(
-        'pointer-events-none absolute inset-0 hidden h-full w-full md:block',
-        className
-      )}
+      className={cn('pointer-events-none absolute inset-0 h-full w-full', className)}
     />
   );
 }

@@ -15,7 +15,6 @@ import Education from './components/Education';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import BackToTop from './components/BackToTop';
-import ScrollProgress from './components/motion/ScrollProgress';
 
 function App() {
   useEffect(() => installHashCleanup(), []);
@@ -23,7 +22,6 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="grain relative min-h-screen">
-        <ScrollProgress />
         <Navbar />
         <main className="relative z-10">
           <Hero />

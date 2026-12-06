@@ -11,6 +11,9 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     cssCodeSplit: false,
+    // The boot-screen logo must be in the first paint, so it is inlined into index.html as a data:
+    // URI (img-src allows data:). Every other asset keeps Vite's default size-based behaviour.
+    assetsInlineLimit: (file: string) => (file.endsWith('preloader-mark.webp') ? true : undefined),
     rollupOptions: {
       output: {
         manualChunks(id: string) {

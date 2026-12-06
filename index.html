@@ -285,8 +285,218 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/logo-mark-512.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Boot screen. Its markup (top of <body>) and CSS (here) are static on purpose: they paint
+         with the first byte of HTML, before the JS bundle exists, which is the only way a
+         pre-loader can cover that gap rather than appear after it. src/lib/preloader.ts lifts it
+         once the page is mounted and the main thread has settled. The logo is a bundled asset that
+         Vite inlines as a data: URI (vite.config.ts), so it is part of the first paint rather than
+         a separate request that pops in late. Three independent safety nets stop it ever trapping a visitor:
+         the script's own time cap, the CSS fail-safe animation below (JS crashed or blocked), and
+         the <noscript> rule (JS off). It is aria-hidden and text-light, so assistive tech and
+         crawlers read the page underneath it exactly as before. Inline <style> is allowed by the
+         CSP (style-src 'unsafe-inline'); no inline script is involved. -->
+    <style>
+      #preloader {
+        --pl-gold: #d4af37;
+        --pl-gold-light: #f1dfa0;
+        --pl-crimson: #df3640;
+        --pl-bone: #f2ecee;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(60% 50% at 50% 46%, rgba(223, 54, 64, 0.1), transparent 72%), #0b080c;
+        opacity: 1;
+        /* Opacity only, on its own compositor layer: the fade keeps running at full frame rate
+           even if the main thread is still busy starting the page underneath. A symmetrical
+           ease-in-out is deliberate - a front-loaded curve drops most of the opacity in the first
+           frames and reads as a cut, not a fade. */
+        will-change: opacity;
+        transition:
+          opacity 900ms cubic-bezier(0.4, 0, 0.2, 1),
+          visibility 0s linear 900ms;
+        /* Fail-safe: if the script never lifts the screen, lift it with CSS after 8s. */
+        animation: preloader-failsafe 400ms ease 8s forwards;
+      }
+      #preloader.is-done {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .preloader__inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 30px;
+        will-change: transform;
+        transition: transform 900ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      #preloader.is-done .preloader__inner {
+        transform: scale(1.08);
+      }
+      .preloader__stage {
+        position: relative;
+        width: 148px;
+        height: 148px;
+        display: grid;
+        place-items: center;
+        animation: preloader-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .preloader__glow {
+        position: absolute;
+        inset: -42%;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(223, 54, 64, 0.3), transparent 62%);
+        animation: preloader-glow 2.4s ease-in-out infinite alternate;
+      }
+      .preloader__ring {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        animation: preloader-spin 1.7s linear infinite;
+      }
+      .preloader__track {
+        fill: none;
+        stroke: rgba(242, 236, 238, 0.08);
+        stroke-width: 1.5;
+      }
+      .preloader__arc {
+        fill: none;
+        stroke: url(#preloader-gradient);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-dasharray: 92 248;
+      }
+      .preloader__mark {
+        position: relative;
+        width: 92px;
+        height: 92px;
+        object-fit: contain;
+        filter: drop-shadow(0 6px 22px rgba(223, 54, 64, 0.35));
+        animation: preloader-breathe 2.4s ease-in-out infinite alternate;
+      }
+      .preloader__caption {
+        font:
+          500 11px/1 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        letter-spacing: 0.42em;
+        text-indent: 0.42em;
+        text-transform: uppercase;
+        color: rgba(242, 236, 238, 0.55);
+        animation: preloader-caption 900ms ease 250ms both;
+      }
+      @keyframes preloader-enter {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes preloader-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes preloader-breathe {
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(1.045);
+        }
+      }
+      @keyframes preloader-glow {
+        from {
+          opacity: 0.55;
+          transform: scale(0.94);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1.06);
+        }
+      }
+      @keyframes preloader-caption {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes preloader-failsafe {
+        to {
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #preloader {
+          transition:
+            opacity 250ms linear,
+            visibility 0s linear 250ms;
+        }
+        .preloader__inner {
+          transition: none;
+        }
+        .preloader__stage,
+        .preloader__caption,
+        .preloader__glow,
+        .preloader__ring,
+        .preloader__mark {
+          animation: none;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        #preloader {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
+    <div id="preloader" aria-hidden="true">
+      <div class="preloader__inner">
+        <div class="preloader__stage">
+          <span class="preloader__glow"></span>
+          <svg class="preloader__ring" viewBox="0 0 120 120" focusable="false">
+            <defs>
+              <linearGradient id="preloader-gradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f1dfa0" />
+                <stop offset="0.55" stop-color="#d4af37" />
+                <stop offset="1" stop-color="#d4af37" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <circle class="preloader__track" cx="60" cy="60" r="54" />
+            <circle class="preloader__arc" cx="60" cy="60" r="54" />
+          </svg>
+          <img
+            class="preloader__mark"
+            src="/src/assets/preloader-mark.webp"
+            width="92"
+            height="92"
+            alt=""
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+        <span class="preloader__caption">Saif Zaman</span>
+      </div>
+    </div>
     <div id="root"></div>
     <noscript>
       <p style="padding: 2rem; color: #f2ecee; font-family: system-ui, sans-serif">

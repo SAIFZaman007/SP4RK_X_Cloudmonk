@@ -19,7 +19,7 @@ export default function BackToTop() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
           transition={{ duration: 0.25 }}
-          className="fixed bottom-6 right-6 z-50"
+          className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] right-6 z-50 md:bottom-6"
         >
           <Magnetic strength={0.4}>
             <button
